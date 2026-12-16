@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { APP_NAME } from "@gear/shared";
 import "./styles.css";
 
 export const metadata: Metadata = {
-  title: "Gear Tracker",
+  title: APP_NAME,
   description: "Camera rental inventory tracking",
 };
 
