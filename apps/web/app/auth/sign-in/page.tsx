@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { authClient } from "@/lib/auth/client";
@@ -43,7 +42,6 @@ export default function SignInPage() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        <p className="footnote">New here? <Link href="/auth/sign-up">Create an account</Link></p>
       </section>
     </main>
   );

@@ -7,6 +7,14 @@ Work one task at a time, one branch and PR per task. Start every Codex session w
 Prompt: Complete the pnpm monorepo workspace. Keep the existing Neon auth, schema, and API implementation unchanged. Add `apps/mobile` as a blank Expo + TypeScript + Expo Router app showing “Gear Tracker”; keep `apps/web` and `packages/shared` working, and make `@gear/shared` importable by both apps. Add root typecheck, lint, and test scripts, basic ESLint and a placeholder test per package, and a GitHub Actions pull request workflow. Use pnpm only.
 Done when: `pnpm install --frozen-lockfile`, `pnpm -r typecheck`, `pnpm -r lint`, and `pnpm -r test` pass; the web app starts; the mobile app starts and shows the blank home screen.
 
+## Task 1b: Invite-only access
+Prompt: Deny all protected API access unless the Neon Auth session has an active `profiles` row with an `admin` or `staff` role. Keep `/api/auth` public for auth flows, remove the public sign-up UI, and keep sign-in. Add a migration for `profiles.active`, an admin-only API for creating and deactivating staff, and a one-time `pnpm db:create-admin <email>` bootstrap script for an existing Neon Auth user. Run migration and admin scripts only when `NEON_BRANCH=dev`.
+Done when: tests prove no-profile and inactive users receive 403, staff receive 403 on admin routes, and an unlisted signed-in account cannot read protected API data.
+
+## Task 1c: Admin creates staff logins
+Prompt: Add an admin-only API route and simple web page to create a Neon Auth login with a generated temporary password, then create its `profiles` row. Require both an active app admin profile and Neon Auth's own `admin` role; created auth users must retain the normal Neon `user` role. Roll back the auth login if profile creation fails. Keep all verification on Neon `dev` with public sign-up disabled.
+Done when: an admin can create a staff or app-admin profile; the one-time password is not logged or persisted; duplicate emails give a clear error; non-admin and Neon non-admin callers get 403; profile insert failure removes the new Neon Auth login; and creation succeeds on `dev` while sign-up is disabled. Explain that Neon admin privileges belong only to the owner and whether password change can be forced.
+
 ## Task 2: Database
 Prompt: Review `db/migrations/0001_init.sql`. Implement `check_out_items` and `check_in_item` as transactional server functions or Postgres functions called only by the Next.js API. They must update job_items, items.status, jobs.status and write scan_log atomically, be idempotent on `client_event_id`, and raise a readable error naming the client when an item is already out. Add SQL tests.
 Done when: tests prove the double-booking case and the acceptance test in SPEC section 13 through the API/database path.

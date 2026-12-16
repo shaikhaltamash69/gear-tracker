@@ -16,6 +16,7 @@ h1 { margin: 0 0 12px; font-size: 1.75rem; }
 p { line-height: 1.5; }
 .form { display: grid; gap: 10px; margin-top: 24px; }
 input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #7a8797; border-radius: 8px; font: inherit; }
+select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #7a8797; border-radius: 8px; background: white; font: inherit; }
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #5b9dff; outline-offset: 2px; }
 .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 8px; background: #1456b8; color: white; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .button:disabled { opacity: .65; cursor: wait; }
@@ -26,3 +27,5 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .identity { display: grid; grid-template-columns: 90px 1fr; gap: 10px; overflow-wrap: anywhere; }
 .identity dt { font-weight: 700; }
 .identity dd { margin: 0; }
+.password-box { margin-top: 24px; }
+.password-box summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
