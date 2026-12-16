@@ -4,8 +4,8 @@ Work one task at a time, one branch and PR per task. Start every Codex session w
 "Read AGENTS.md and docs/SPEC.md. Do only the task below. Stop when its acceptance criteria are met."
 
 ## Task 1: Workspace
-Prompt: Set up the pnpm monorepo: `apps/mobile` (Expo, TypeScript, Expo Router), `apps/web` (Next.js App Router, TypeScript, Tailwind, and `/api` route handlers), and `packages/shared`. Add the Neon serverless driver, Drizzle ORM, and drizzle-kit for server-only API/database access and migrations in `db/migrations/`. Add typecheck, lint and test scripts to the root and a CI workflow.
-Done when: `pnpm install` and `pnpm -r typecheck` pass; both apps start, the web API health route responds, and neither client bundles `DATABASE_URL`.
+Prompt: Complete the pnpm monorepo workspace. Keep the existing Neon auth, schema, and API implementation unchanged. Add `apps/mobile` as a blank Expo + TypeScript + Expo Router app showing “Gear Tracker”; keep `apps/web` and `packages/shared` working, and make `@gear/shared` importable by both apps. Add root typecheck, lint, and test scripts, basic ESLint and a placeholder test per package, and a GitHub Actions pull request workflow. Use pnpm only.
+Done when: `pnpm install --frozen-lockfile`, `pnpm -r typecheck`, `pnpm -r lint`, and `pnpm -r test` pass; the web app starts; the mobile app starts and shows the blank home screen.
 
 ## Task 2: Database
 Prompt: Review `db/migrations/0001_init.sql`. Implement `check_out_items` and `check_in_item` as transactional server functions or Postgres functions called only by the Next.js API. They must update job_items, items.status, jobs.status and write scan_log atomically, be idempotent on `client_event_id`, and raise a readable error naming the client when an item is already out. Add SQL tests.
