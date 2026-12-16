@@ -1,0 +1,55 @@
+# Build order and Codex prompts
+
+Work one task at a time, one branch and PR per task. Start every Codex session with:
+"Read AGENTS.md and docs/SPEC.md. Do only the task below. Stop when its acceptance criteria are met."
+
+## Task 1: Workspace
+Prompt: Set up the pnpm monorepo: `apps/mobile` (Expo, TypeScript, Expo Router), `apps/web` (Next.js App Router, TypeScript, Tailwind, and `/api` route handlers), and `packages/shared`. Add the Neon serverless driver, Drizzle ORM, and drizzle-kit for server-only API/database access and migrations in `db/migrations/`. Add typecheck, lint and test scripts to the root and a CI workflow.
+Done when: `pnpm install` and `pnpm -r typecheck` pass; both apps start, the web API health route responds, and neither client bundles `DATABASE_URL`.
+
+## Task 2: Database
+Prompt: Review `db/migrations/0001_init.sql`. Implement `check_out_items` and `check_in_item` as transactional server functions or Postgres functions called only by the Next.js API. They must update job_items, items.status, jobs.status and write scan_log atomically, be idempotent on `client_event_id`, and raise a readable error naming the client when an item is already out. Add SQL tests.
+Done when: tests prove the double-booking case and the acceptance test in SPEC section 13 through the API/database path.
+
+## Task 3: Shared package
+Prompt: In `packages/shared`, generate TypeScript types from the database, and add zod schemas for job creation and scan events.
+Done when: both apps import from `@gear/shared`.
+
+## Task 4: Login and roles (mobile and web)
+Prompt: Use Neon Auth (managed Better Auth) for email login, with auth code kept in one small module. Add the auth proxy in Next.js route handlers. The API checks the session and role on every protected route. Mobile sends the bearer session/token to the API. Staff see the counter screens; admin also sees the admin pages on web.
+Done when: email signup, sign-in, sign-out and session restore work; a wrong password shows a plain error; a staff user cannot reach admin pages; a real test user can sign up and be read back as the current user.
+
+## Task 5: Items, kits, clients (web)
+Prompt: CRUD pages for items, kits and clients with search, plus CSV import of items (preview first, reject duplicates, report errors per row). Keep photo handling behind the storage interface (`createUploadUrl`, `getViewUrl`); select and implement a storage provider at this task.
+Done when: importing 50 items from CSV works and shows each new asset tag.
+
+## Task 6: Label printing (web)
+Prompt: Select items or kits and generate a PDF sheet of labels, each with a QR code of the asset tag, the readable tag and the item name. Support 50x25mm and 40x20mm sizes. Use a client-side PDF library.
+Done when: a printed test label scans with a phone camera from 30 cm and 15 cm.
+
+## Task 7: Mobile scanner component
+Prompt: A reusable scanner that reads QR through the camera and NFC through `react-native-nfc-manager`. It returns a resolved item or kit, vibrates and plays a sound on success, and shows a clear message for unknown codes. Debounce repeated scans of the same code.
+Done when: works on one real iPhone and one real Android phone using a dev build.
+
+## Task 8: Send out flow (mobile)
+Prompt: Build the Send out screens from SPEC section 8.3 using the scanner. Call `check_out_items`.
+Done when: sending out a kit adds all its items, and scanning an item already out shows who has it.
+
+## Task 9: Check in flow (mobile)
+Prompt: Build the Check in screens from SPEC section 8.4, including Damaged (photo and note) and Missing (note required), and closing the job.
+Done when: returning 14 of 15 items leaves the job open with the exact missing item shown in red.
+
+## Task 10: What's out and item detail
+Prompt: Build the What's out list with overdue first and search, plus the item detail screen with scan history. Add the same dashboard to the web app.
+Done when: the answer to "who has this camera right now?" is reachable in two taps.
+
+## Task 11: Offline queue
+Prompt: Cache items, kits, clients and open jobs in SQLite. Queue every scan and job change locally with a `client_event_id`, sync when online with retry and backoff, and show a small "3 waiting to sync" indicator. Flag conflicts for admin review.
+Done when: the full acceptance test in SPEC section 13 passes with one phone in airplane mode.
+
+## Task 12: Reports and polish
+Prompt: Reports for items missing, overdue jobs, utilisation per item and manual check-ins. Empty states, loading states and error messages for every screen.
+Done when: a non-technical person can complete send out and check in without help.
+
+## Task 13: Pilot
+Not for Codex. Label 50 real items, run alongside the diary for two weeks, collect problems, fix the top five.
