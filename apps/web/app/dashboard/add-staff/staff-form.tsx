@@ -11,10 +11,11 @@ export default function AddStaffForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setError("");
     setCreated(null);
     setBusy(true);
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
     try {
       const response = await fetch("/api/admin/users", {
         method: "POST",
@@ -27,8 +28,8 @@ export default function AddStaffForm() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not create this account.");
+      formElement.reset();
       setCreated(result);
-      event.currentTarget.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create this account. Try again.");
     } finally {

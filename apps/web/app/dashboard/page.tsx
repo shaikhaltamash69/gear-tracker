@@ -17,6 +17,10 @@ export default async function DashboardPage() {
         <section className="card">
           <h1>No access</h1>
           <p>Your account has not been invited or has been deactivated.</p>
+          <dl className="identity">
+            <dt>Email</dt><dd>{user.email}</dd>
+            <dt>User ID</dt><dd>{user.id}</dd>
+          </dl>
           <SignOutButton />
         </section>
       </main>
