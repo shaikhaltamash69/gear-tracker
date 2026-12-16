@@ -8,7 +8,10 @@
   "scripts": {
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "db:generate": "drizzle-kit generate --config drizzle.config.ts --custom --prefix timestamp",
+    "db:migrate": "node --env-file-if-exists=apps/web/.env.local scripts/migrate.mjs",
+    "db:create-admin": "node --env-file-if-exists=apps/web/.env.local scripts/create-admin.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.16.0",
