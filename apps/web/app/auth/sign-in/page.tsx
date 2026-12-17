@@ -18,7 +18,11 @@ export default function SignInPage() {
     const password = String(form.get("password") ?? "");
 
     try {
-      await authClient.signIn.email({ email, password });
+      const result = await authClient.signIn.email({ email, password });
+      if (result && "error" in result && result.error) {
+        setError("Email or password is incorrect. Check both and try again.");
+        return;
+      }
       router.replace("/dashboard");
       router.refresh();
     } catch {

@@ -10,6 +10,7 @@ Gear Tracker is an inventory system for a camera rental house. The core problem:
 - Backend: Neon Postgres, Neon Auth (managed Better Auth), and a Next.js API layer in `apps/web`.
 - Both apps call the API. Only server-side API code can access `DATABASE_URL`; never connect from the mobile app or browser.
 - Use Drizzle ORM and `drizzle-kit` migrations under `db/migrations/`.
+- Use Neon's HTTP driver for single-query reads. Use the WebSocket `Pool` helper in `apps/web/lib/db.ts` for interactive transactions; API routes using it must run in the Node.js runtime.
 - Shared types and zod schemas in `packages/shared`.
 
 ## Commands

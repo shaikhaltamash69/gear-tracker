@@ -9,14 +9,14 @@ Done when: `pnpm install --frozen-lockfile`, `pnpm -r typecheck`, `pnpm -r lint`
 
 ## Task 1b: Invite-only access
 Prompt: Deny all protected API access unless the Neon Auth session has an active `profiles` row with an `admin` or `staff` role. Keep `/api/auth` public for auth flows, remove the public sign-up UI, and keep sign-in. Add a migration for `profiles.active`, an admin-only API for creating and deactivating staff, and a one-time `pnpm db:create-admin <email>` bootstrap script for an existing Neon Auth user. Run migration and admin scripts only when `NEON_BRANCH=dev`.
-Done when: tests prove no-profile and inactive users receive 403, staff receive 403 on admin routes, and an unlisted signed-in account cannot read protected API data.
+Done when: tests prove no-profile and inactive users receive 403, staff receive 403 on admin routes, and an unlisted signed-in account cannot read protected API data. All account creation is admin-only.
 
 ## Task 1c: Admin creates staff logins
 Prompt: Add an admin-only API route and simple web pages to create Neon Auth logins with generated temporary passwords, list staff profiles, and deactivate or reactivate staff. Require both an active app admin profile and Neon Auth's own `admin` role to create logins; created auth users must retain the normal Neon `user` role. Roll back the auth login if profile creation fails. Keep all verification on Neon `dev` with public sign-up disabled.
 Done when: an admin can create a staff or app-admin profile; the one-time password is not logged or persisted; duplicate emails give a clear error; non-admin and Neon non-admin callers get 403; profile insert failure removes the new Neon Auth login; and creation succeeds on `dev` while sign-up is disabled. Explain that Neon admin privileges belong only to the owner and whether password change can be forced.
 
 ## Task 2: Database
-Prompt: Review `db/migrations/0001_init.sql`. Implement `check_out_items` and `check_in_item` as transactional server functions or Postgres functions called only by the Next.js API. They must update job_items, items.status, jobs.status and write scan_log atomically, be idempotent on `client_event_id`, and raise a readable error naming the client when an item is already out. Add SQL tests.
+Prompt: Review `db/schema.ts` and the ordered migrations under `db/migrations/`. Implement `check_out_items` and `check_in_item` as transactional server functions or Postgres functions called only by the Next.js API. They must update job_items, items.status, jobs.status and write scan_log atomically, be idempotent on the `(client_event_id, item_id)` pair, and raise a readable error naming the client when an item is already out. Add SQL tests.
 Done when: tests prove the double-booking case and the acceptance test in SPEC section 13 through the API/database path.
 
 ## Task 3: Shared package
@@ -24,8 +24,8 @@ Prompt: In `packages/shared`, generate TypeScript types from the database, and a
 Done when: both apps import from `@gear/shared`.
 
 ## Task 4: Login and roles (mobile and web)
-Prompt: Use Neon Auth (managed Better Auth) for email login, with auth code kept in one small module. Add the auth proxy in Next.js route handlers. The API checks the session and role on every protected route. Mobile sends the bearer session/token to the API. Staff see the counter screens; admin also sees the admin pages on web.
-Done when: email signup, sign-in, sign-out and session restore work; a wrong password shows a plain error; a staff user cannot reach admin pages; a real test user can sign up and be read back as the current user.
+Prompt: Use Neon Auth (managed Better Auth) for email sign-in, with auth code kept in one small module. Accounts are created only by an authorized admin; do not add public sign-up. Add the auth proxy in Next.js route handlers. The API checks the session and role on every protected route. Mobile sends the bearer session/token to the API. Staff see the counter screens; admin also sees the admin pages on web.
+Done when: admin-created accounts can sign in, sign out and restore their session; a wrong password shows a plain error; a staff user cannot reach admin pages; and an admin-created test user can sign in and be read back as the current user.
 
 ## Task 5: Items, kits, clients (web)
 Prompt: CRUD pages for items, kits and clients with search, plus CSV import of items (preview first, reject duplicates, report errors per row). Keep photo handling behind the storage interface (`createUploadUrl`, `getViewUrl`); select and implement a storage provider at this task.

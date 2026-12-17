@@ -15,6 +15,13 @@
       "when": 1797414536859,
       "tag": "20261216_profiles_active",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797500936859,
+      "tag": "20261217_scan_log_event_item_unique",
+      "breakpoints": true
     }
   ]
 }
