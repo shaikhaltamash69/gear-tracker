@@ -14,6 +14,20 @@ type NeonAdminApi = {
   removeUser(input: { userId: string }): Promise<{ error?: { message?: string } | null }>;
 };
 
+export async function GET() {
+  const access = await requireApiAccess(["admin"]);
+  if (!access.ok) return access.response;
+
+  const users = await getSqlClient()`
+    SELECT p.id, p.full_name AS "fullName", u.email, p.active
+    FROM profiles p
+    JOIN neon_auth."user" u ON u.id = p.id
+    WHERE p.role = 'staff'
+    ORDER BY p.full_name, u.email
+  `;
+  return Response.json({ users });
+}
+
 export async function POST(request: Request) {
   const access = await requireApiAccess(["admin"], { requireNeonAdmin: true });
   if (!access.ok) return access.response;

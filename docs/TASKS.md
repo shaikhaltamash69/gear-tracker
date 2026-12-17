@@ -12,7 +12,7 @@ Prompt: Deny all protected API access unless the Neon Auth session has an active
 Done when: tests prove no-profile and inactive users receive 403, staff receive 403 on admin routes, and an unlisted signed-in account cannot read protected API data.
 
 ## Task 1c: Admin creates staff logins
-Prompt: Add an admin-only API route and simple web page to create a Neon Auth login with a generated temporary password, then create its `profiles` row. Require both an active app admin profile and Neon Auth's own `admin` role; created auth users must retain the normal Neon `user` role. Roll back the auth login if profile creation fails. Keep all verification on Neon `dev` with public sign-up disabled.
+Prompt: Add an admin-only API route and simple web pages to create Neon Auth logins with generated temporary passwords, list staff profiles, and deactivate or reactivate staff. Require both an active app admin profile and Neon Auth's own `admin` role to create logins; created auth users must retain the normal Neon `user` role. Roll back the auth login if profile creation fails. Keep all verification on Neon `dev` with public sign-up disabled.
 Done when: an admin can create a staff or app-admin profile; the one-time password is not logged or persisted; duplicate emails give a clear error; non-admin and Neon non-admin callers get 403; profile insert failure removes the new Neon Auth login; and creation succeeds on `dev` while sign-up is disabled. Explain that Neon admin privileges belong only to the owner and whether password change can be forced.
 
 ## Task 2: Database

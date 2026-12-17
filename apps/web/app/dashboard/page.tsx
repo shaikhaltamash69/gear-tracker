@@ -38,7 +38,10 @@ export default async function DashboardPage() {
         </dl>
         <SignOutButton />
         <ChangePassword />
-        {profile.role === "admin" && <div className="actions"><a className="button" href="/dashboard/add-staff">Add staff</a></div>}
+        {profile.role === "admin" && <div className="actions">
+          <a className="button" href="/dashboard/add-staff">Add staff</a>
+          <a className="button secondary" href="/dashboard/staff">Manage staff</a>
+        </div>}
       </section>
     </main>
   );

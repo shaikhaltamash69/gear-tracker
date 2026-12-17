@@ -29,3 +29,9 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .identity dd { margin: 0; }
 .password-box { margin-top: 24px; }
 .password-box summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.staff-card { width: min(100%, 640px); }
+.staff-list { display: grid; gap: 12px; margin-top: 24px; }
+.staff-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid #d8e0e8; border-radius: 10px; }
+.staff-row small { display: inline-block; margin-top: 4px; color: #586575; }
+.button.danger { background: #a51226; }
+@media (max-width: 520px) { .staff-row { align-items: flex-start; flex-direction: column; } }
