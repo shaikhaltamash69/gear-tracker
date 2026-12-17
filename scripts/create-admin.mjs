@@ -1,9 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-
-if (process.env.NEON_BRANCH !== "dev") {
-  console.error("Set NEON_BRANCH=dev before running this script; production branches are blocked.");
-  process.exit(1);
-}
+import { assertDevDatabase } from "./assert-dev-database.mjs";
 
 const email = process.argv[2]?.trim().toLowerCase();
 if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -12,8 +8,14 @@ if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 }
 
 const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  console.error("DATABASE_URL is missing. Set it to the Neon dev branch connection string.");
+try {
+  assertDevDatabase({
+    branch: process.env.NEON_BRANCH,
+    databaseUrl,
+    expectedHost: process.env.DEV_DB_HOST,
+  });
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Database safety check failed.");
   process.exit(1);
 }
 

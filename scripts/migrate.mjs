@@ -1,15 +1,17 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { migrate } from "drizzle-orm/neon-http/migrator";
-
-if (process.env.NEON_BRANCH !== "dev") {
-  console.error("Set NEON_BRANCH=dev before running migrations; production branches are blocked.");
-  process.exit(1);
-}
+import { assertDevDatabase } from "./assert-dev-database.mjs";
 
 const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  console.error("DATABASE_URL is missing. Set it to the Neon dev branch connection string.");
+try {
+  assertDevDatabase({
+    branch: process.env.NEON_BRANCH,
+    databaseUrl,
+    expectedHost: process.env.DEV_DB_HOST,
+  });
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Database safety check failed.");
   process.exit(1);
 }
 
