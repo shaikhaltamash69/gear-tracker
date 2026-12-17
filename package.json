@@ -11,7 +11,8 @@
     "test": "pnpm -r test",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts --custom --prefix timestamp",
     "db:migrate": "node --env-file-if-exists=apps/web/.env.local scripts/migrate.mjs",
-    "db:create-admin": "node --env-file-if-exists=apps/web/.env.local scripts/create-admin.mjs"
+    "db:create-admin": "node --env-file-if-exists=apps/web/.env.local scripts/create-admin.mjs",
+    "db:test-operations": "node --experimental-strip-types --env-file-if-exists=apps/web/.env.local scripts/test-gear-operations.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.16.0",

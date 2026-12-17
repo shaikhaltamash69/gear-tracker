@@ -1,11 +1,11 @@
 import "server-only";
 
-import { neon, Pool } from "@neondatabase/serverless";
+import { neon } from "@neondatabase/serverless";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
-import { drizzle as drizzleWebSocket } from "drizzle-orm/neon-serverless";
-import * as schema from "../../../db/schema";
-import { profiles } from "../../../db/schema";
+import * as schema from "../../../db/schema.ts";
+import { profiles } from "../../../db/schema.ts";
+export { closeTransactionalDb, getTransactionalDb } from "./transactional-db";
 
 function connectionString() {
   const url = process.env.DATABASE_URL;
@@ -19,14 +19,6 @@ export function getSqlClient() {
 
 export function getDb() {
   return drizzle(getSqlClient(), { schema });
-}
-
-let transactionalPool: Pool | undefined;
-
-/** Use only when a request needs a real multi-step database transaction. */
-export function getTransactionalDb() {
-  transactionalPool ??= new Pool({ connectionString: connectionString() });
-  return drizzleWebSocket({ client: transactionalPool, schema });
 }
 
 export async function getProfileByUserId(userId: string) {
