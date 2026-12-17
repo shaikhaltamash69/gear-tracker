@@ -28,6 +28,18 @@ function isSameCheckoutRequest(job: typeof jobs.$inferSelect, input: CheckoutInp
     itemIds.length > 0;
 }
 
+function formatDueAtInIndia(dueAt: Date) {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(dueAt);
+}
+
 type CheckoutInput = {
   clientEventId: string;
   itemIds: string[];
@@ -93,7 +105,7 @@ export async function checkOutItems(input: CheckoutInput, db: TxDb = getTransact
           .from(jobItems).innerJoin(jobs, eq(jobItems.jobId, jobs.id)).innerJoin(clients, eq(jobs.clientId, clients.id))
           .where(and(eq(jobItems.itemId, unavailable.id), eq(jobItems.status, "out"))).limit(1);
         throw new GearOperationError(
-          `${unavailable.assetTag} is already out${open ? ` with ${open.client}, for ${open.shoot}, due ${open.dueAt.toISOString()}` : ""}.`,
+          `${unavailable.assetTag} is already out${open ? ` with ${open.client}, for ${open.shoot}, due ${formatDueAtInIndia(open.dueAt)}` : ""}.`,
           409,
           "item_already_out",
         );
@@ -172,6 +184,12 @@ export async function checkInItem(input: CheckinInput, db: TxDb = getTransaction
       }
       throw new GearOperationError("This item is not out on an open job.", 409, "item_not_out");
     }
+
+    // Serialize check-ins for one job so the final outstanding-item count sees
+    // earlier concurrent returns after they commit.
+    const [parentJob] = await tx.select({ id: jobs.id }).from(jobs)
+      .where(eq(jobs.id, openItem.jobId)).limit(1).for("update");
+    if (!parentJob) throw new GearOperationError("The open job could not be found.", 409, "job_not_found");
 
     const itemStatus = input.outcome === "missing" ? "lost" : input.condition === "damaged" ? "maintenance" : "available";
     const jobItemStatus = input.outcome === "missing" ? "missing" : "returned";
